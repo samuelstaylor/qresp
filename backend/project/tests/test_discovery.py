@@ -561,8 +561,10 @@ class TestCompareWithAi(AiTestBase):
         self.assertEqual(compare_ai.MAX_HISTORY, len(payload["history"]))
 
     def test_needs_consent_sign_in_and_two_public_records(self):
-        response, call = self.ask({"consent": True, "ids": [self.a, self.b]}, {})
+        with mock.patch("project.assist.call_gemini") as call:
+            response = self.client.post(self.PATH, json={"consent": True, "ids": [self.a, self.b]})
         self.assertIn(response.status_code, (401, 403))
+        call.assert_not_called()
         self.login()
         response, call = self.ask({"consent": False, "ids": [self.a, self.b]}, {})
         self.assertEqual(400, response.status_code)
