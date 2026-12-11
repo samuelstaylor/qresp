@@ -109,6 +109,40 @@ const Exploration = () => (
       </P>
     </Section>
 
+    <Section title="Ask the research assistant">
+      <P>
+        The <DocLink href="/assistant">Research assistant</DocLink> tab answers
+        questions from the curated records. Describe the problem you are
+        working on, for example computing the effective phonon frequency of a
+        defect from a configuration coordinate diagram, or ask about one
+        paper with <strong>Ask the assistant about this record</strong> on
+        its page. Claude searches the records, scripts, figures and datasets,
+        reads the curated workflows and scripts, and answers with the records
+        that tackled something similar and the code and data they used.
+      </P>
+      <P>
+        Every step taken from a record links its <strong>Source</strong>: the
+        record, the figure, script or dataset, and the file path on the file
+        server. Only items the assistant actually retrieved can be cited;
+        anything else is removed before you see it. Anything Claude adds
+        beyond the records, such as a script adapted to your system, is
+        marked <strong>AI suggestion</strong> and is not part of any record,
+        and an answer with no curated source says so. Verify before running:
+        open the sources and check them first. The assistant cannot browse
+        the web or run code.
+      </P>
+      <P>
+        It needs a signed-in account and the same consent as the other AI
+        features, and each question uses one AI request from your daily
+        limit. It reads public records, plus private records you can view if
+        you switch on <strong>Include private records I can view</strong>.
+        Follow-up questions keep the conversation&rsquo;s context; a long
+        conversation eventually reaches its length limit, and{" "}
+        <strong>New conversation</strong> starts over. Only token counts are
+        logged, never your questions or the answers.
+      </P>
+    </Section>
+
     <Section title="View paper information">
       <P>
         This step allows the user to view and download the files that generated

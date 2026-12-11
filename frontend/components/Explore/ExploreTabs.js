@@ -2,7 +2,7 @@ import PropTypes from "prop-types";
 import NextLink from "next/link";
 
 import { Box, Tab, Tabs } from "@mui/material";
-import { CodeOutlined, LibraryBooksOutlined, Tune } from "@mui/icons-material";
+import { AutoAwesome, CodeOutlined, LibraryBooksOutlined, Tune } from "@mui/icons-material";
 
 // Explore searches whole RECORDS (/search), the figures, scripts, datasets
 // and tools inside them (/artifacts), and records by calculation details
@@ -21,6 +21,11 @@ export const EXPLORE_TABS = [
   {
     value: "discover", label: "Compare calculations", href: "/discover", Icon: Tune,
     description: "Find records by material, method or functional and compare them side by side.",
+  },
+  // Ask about a problem or a paper; answers cite curated sources (Idea 5).
+  {
+    value: "assistant", label: "Research assistant", href: "/assistant", Icon: AutoAwesome,
+    description: "Describe your problem: Claude finds records that tackled it and the scripts and data they used.",
   },
 ];
 
@@ -60,6 +65,6 @@ const ExploreTabs = ({ current }) => (
   </Box>
 );
 
-ExploreTabs.propTypes = { current: PropTypes.oneOf(["records", "artifacts", "discover"]).isRequired };
+ExploreTabs.propTypes = { current: PropTypes.oneOf(["records", "artifacts", "discover", "assistant"]).isRequired };
 
 export default ExploreTabs;

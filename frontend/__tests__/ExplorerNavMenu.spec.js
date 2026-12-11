@@ -17,5 +17,6 @@ describe("Explorer menu", () => {
     expect(screen.getByTestId("explorer-nav-artifacts")).toHaveAttribute("href", "/artifacts");
     expect(screen.getByTestId("explorer-nav-discover")).toHaveAttribute("href", "/discover");
     expect(screen.getByText("Compare calculations")).toBeInTheDocument();
+    expect(screen.getByTestId("explorer-nav-assistant")).toHaveAttribute("href", "/assistant");
   });
 });

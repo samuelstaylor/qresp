@@ -77,7 +77,7 @@ const Header = () => {
 
   const isActive = (url) => {
     if (url === "/explorer")
-      return ["/explorer", "/search", "/artifacts", "/discover", "/compare"].includes(pathname);
+      return ["/explorer", "/search", "/artifacts", "/discover", "/compare", "/assistant"].includes(pathname);
     return pathname === url || (pathname || "").startsWith(url + "/");
   };
 

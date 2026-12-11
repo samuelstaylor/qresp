@@ -1259,9 +1259,6 @@ paths:
         `ai_suggestions`. Events: start, status, tool, ping, answer, error,
         done. Costs 1 AI request from the daily quota per question; usage is
         logged as token counts per conversation, never the text."
-      produces:
-        - "application/x-ndjson"
-        - "application/json"
       parameters:
         - in: body
           name: body
@@ -1289,7 +1286,8 @@ paths:
                   type: object
       responses:
         200:
-          description: "A stream of NDJSON events ending with `done`"
+          description: "A stream of NDJSON events ending with `done`
+            (application/x-ndjson; refusals before streaming are JSON)"
         400:
           description: "No consent, empty or long question, or bad conversation id"
         401:

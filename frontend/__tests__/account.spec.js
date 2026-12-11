@@ -56,6 +56,15 @@ const mockAccountApi = ({
         data: { count: adminPapers.length, papers: adminPapers },
       });
     }
+    if (url === "/api/admin/chat-usage") {
+      return Promise.resolve({
+        data: {
+          days: 30, note: "Token counts only.", per_day: [], per_user: [], conversation_limit: 400000,
+          prices: { input_per_million: 5, output_per_million: 25 },
+          totals: { conversations: 0, turns: 0, input_tokens: 0, output_tokens: 0, estimated_cost_usd: 0 },
+        },
+      });
+    }
     if (url === "/api/admin/ownerless-papers") {
       return Promise.resolve({
         data: { count: ownerless.length, papers: ownerless },
@@ -324,7 +333,9 @@ describe("Admin page", () => {
     renderAdmin(admin);
     expect(screen.getByText("All Records")).toBeInTheDocument();
     expect(screen.getByText("Ownerless Records")).toBeInTheDocument();
+    expect(screen.getByText("Research Assistant Usage")).toBeInTheDocument();
     expect(await screen.findByText(/foreign paper/i)).toBeInTheDocument();
+    expect(await screen.findByText(/no research assistant use in this period/i)).toBeInTheDocument();
     expect(axios.get).toHaveBeenCalledWith("/api/admin/papers");
   });
 

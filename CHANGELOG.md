@@ -4,6 +4,18 @@
 
 Feature Update
 
+- Research assistant (roadmap Idea 5): a new Explore tab, "Research assistant", and "Ask the assistant about this
+  record" on record pages. Describe a problem or ask about a paper; Claude searches the curated records through
+  read-only tools (records, scripts, figures, datasets, workflows, provenance, curated files) and answers with
+  numbered steps, each linked to its Source (record | artifact | file path). Citations are checked against what was
+  actually retrieved; anything beyond the records is badged "AI suggestion"; uncited answers are flagged; a "verify
+  before running" banner is always shown. Signed in, with consent; streamed; one AI request per question;
+  per-conversation token cap (`QRESP_AI_CHAT_MAX_TOKENS_PER_CONVERSATION`); private records only when the reader opts
+  in and may view them; no web access or code execution. Needs `QRESP_AI_PROVIDER=bedrock`
+- Admin Tools: "Research Assistant Usage" shows token counts and estimated cost per day and per person
+  (`GET /api/admin/chat-usage`; prices from `QRESP_AI_PRICE_INPUT_PER_M` / `QRESP_AI_PRICE_OUTPUT_PER_M`); questions
+  and answers are never stored
+- `python -m project.tools.chat_eval`: runs realistic group questions against the live assistant and checks citations
 - Cross-paper discovery (roadmap Idea 4): a new Explore tab, "Compare calculations", finds published records by
   material, method, functional, pseudopotential or code, with live counts and an optional question, and compares
   two to five records side by side (details, code versions, parameters and figures; differences highlighted)

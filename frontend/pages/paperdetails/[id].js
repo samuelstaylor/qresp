@@ -3,7 +3,7 @@ import PropTypes from "prop-types";
 
 import { useRouter } from "next/router";
 import { Alert, Button, Container, Box, Typography } from "@mui/material";
-import { ArrowBack } from "@mui/icons-material";
+import { ArrowBack, AutoAwesome } from "@mui/icons-material";
 import Link from "next/link";
 import FavoriteButton from "../../components/FavoriteButton";
 
@@ -22,6 +22,7 @@ import SectionHeading from "../../components/Paper/SectionHeading";
 import PermissionNotice from "../../components/Paper/PermissionNotice";
 import RelatedResearch from "../../components/Paper/RelatedResearch";
 import Computation from "../../components/Paper/Computation";
+import { assistantHref } from "../../Utils/chat";
 
 import axios from "axios";
 
@@ -142,14 +143,30 @@ const PaperDetails = ({ paper, error, preview = false, query }) => {
             referenceData={referenceData}
             actions={
               preview ? null : (
-                <FavoriteButton
-                  paperId={query.id}
-                  size="medium"
-                  server={query.server || ""}
-                  title={title || ""}
-                  authors={typeof authors === "string" ? authors : (authors || []).join(", ")}
-                  year={year ? Number(year) : null}
-                />
+                <Box sx={{ display: "flex", alignItems: "center", gap: 1, flexWrap: "wrap" }}>
+                  <FavoriteButton
+                    paperId={query.id}
+                    size="medium"
+                    server={query.server || ""}
+                    title={title || ""}
+                    authors={typeof authors === "string" ? authors : (authors || []).join(", ")}
+                    year={year ? Number(year) : null}
+                  />
+                  {/* The research assistant reads this server's records only. */}
+                  {query.server ? null : (
+                    <Button
+                      component={Link}
+                      href={assistantHref(query.id, title)}
+                      size="small"
+                      variant="outlined"
+                      startIcon={<AutoAwesome />}
+                      sx={{ textTransform: "none", color: "#800000", borderColor: "#800000" }}
+                      data-testid="ask-assistant"
+                    >
+                      Ask the assistant about this record
+                    </Button>
+                  )}
+                </Box>
               )
             }
           />

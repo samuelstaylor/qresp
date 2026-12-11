@@ -5,6 +5,7 @@ import SEO from "../../components/seo";
 import AccountLayout from "../../components/Account/AccountLayout";
 import OwnerlessRecords from "../../components/Account/OwnerlessRecords";
 import AllRecords from "../../components/Account/AllRecords";
+import AssistantUsage from "../../components/Account/AssistantUsage";
 import AuthContext from "../../Context/Auth/authContext";
 
 const AdminPage = () => {
@@ -40,6 +41,14 @@ const AdminPage = () => {
           </Typography>
           <Divider sx={{ mb: 2 }} />
           <OwnerlessRecords />
+        </Box>
+
+        <Box sx={{ mb: 4 }}>
+          <Typography variant="h6" fontWeight={700} mb={2}>
+            Research Assistant Usage
+          </Typography>
+          <Divider sx={{ mb: 2 }} />
+          <AssistantUsage />
         </Box>
 
         <Box>

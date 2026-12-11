@@ -364,6 +364,36 @@ class TestChatEndpoint(ChatBase):
         self.assertEqual([self.private], [c["record_id"] for c in answer["citations"]])
 
 
+class TestChatEvalScoring(ChatBase):
+    """The eval harness's independent citation check (no AI calls)."""
+
+    def test_citations_are_checked_against_the_database(self):
+        from project.tools import chat_eval
+        papers = {self.public: Paper.objects(id=self.public).first().to_mongo().to_dict()}
+        good = {"ref": "C1", "record_id": self.public, "artifact_id": "s0", "path": "scripts/fileA.py",
+                "record_title": "CCD", "artifact_label": "s", "note": "configuration coordinate fit"}
+        cases = [
+            (good, True),
+            (dict(good, record_id=self.private), False),
+            (dict(good, artifact_id="s9"), False),
+            (dict(good, path="secret/file.py"), False),
+            (dict(good, artifact_id="", path=""), True),
+        ]
+        for citation, expected in cases:
+            self.assertEqual(expected, chat_eval.check_citation(citation, papers)[0], citation)
+
+        answer = {"answer": "x", "steps": [{"text": "a", "citations": ["C1"], "uncited": False}],
+                  "citations": [good], "ai_suggestions": [], "related_records": [], "follow_ups": [],
+                  "rejected_citations": 0, "uncited": False}
+        result = chat_eval.score({"id": "t", "q": "q", "topics": ["configuration"]}, answer, papers)
+        self.assertTrue(result["passed"])
+        self.assertTrue(result["topic_hit"])
+        off = chat_eval.score({"id": "o", "q": "q", "topics": [], "expect_no_citations": True}, answer, papers)
+        self.assertFalse(off["passed"])
+        self.assertGreaterEqual(len(chat_eval.QUESTIONS), 15)
+        self.assertEqual(2, chat_eval.main(["--mongodb-uri", "mongodb://unused", "--limit", "1"]))
+
+
 class TestChatUsageDashboard(ChatBase):
     def test_admin_only_totals_and_cost(self):
         ChatUsage(conversation="c-aaaaaaaa", email="a@example.com", day="2099-01-01", last_day="2099-01-01",
