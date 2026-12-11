@@ -12,6 +12,7 @@ import unittest
 from unittest import mock
 
 from project import artifact_search
+from project import compare_ai
 from project import discovery as disc
 from project.paperdao import Paper
 from project.tests.test_curation_ai import AiTestBase
@@ -135,6 +136,14 @@ class TestInputParsers(unittest.TestCase):
         self.assertEqual(["PBE"], values(found, "functionals"))
         self.assertIn("PSlibrary", values(found, "pseudopotentials"))
         self.assertEqual("Gamma only", params(found)["k-points"])
+
+    def test_convergence_thresholds(self):
+        text = QE_INPUT.replace("&electrons\n", "&electrons\n  conv_thr = 1.0d-10\n")
+        p = params(disc.parse_qe(text.replace("'scf'", "'relax', etot_conv_thr=1e-5"), "relax.in"))
+        self.assertEqual("1e-10 Ry", p["SCF energy convergence (conv_thr)"])
+        self.assertEqual("1e-05 Ry", p["Relaxation energy convergence (etot_conv_thr)"])
+        q = params(disc.parse_qbox(QBOX_INPUT + "set scf_tol 1.e-8\n", "md.i"))
+        self.assertEqual("1e-08", q["SCF convergence (scf_tol)"])
 
     def test_qe_md_is_aimd(self):
         found = disc.parse_qe(QE_INPUT.replace("'scf'", "'md'"), "md.in")
@@ -478,6 +487,108 @@ class TestBackfill(PermissionTestBase):
         self.assertEqual([self.owned_id], written)
         self.assertEqual(["PBE0"], Paper.objects.get(id=self.owned_id).computation["functionals"])
         self.assertEqual(["Kept"], Paper.objects.get(id=self.ownerless_id).computation["materials"])
+
+
+# ---- Claude compares records ---------------------------------------------------
+
+class TestCompareWithAi(AiTestBase):
+    PATH = "/api/assist/compare-records"
+
+    def setUp(self):
+        super().setUp()
+        Paper.drop_collection()
+        compare_ai._EXCERPTS.clear()
+        self.a = make_paper("Spin defects in MgO", {"materials": ["MgO"], "functionals": ["PBE0"]})
+        self.b = make_paper("Divacancies in SiC", {"materials": ["SiC"], "functionals": ["HSE06"]})
+        self.hidden = make_paper("Hidden record", is_active=False)
+        self.excerpts = mock.patch.object(compare_ai, "folder_excerpts", return_value=[
+            ("scf.in", "&electrons\n  conv_thr = 1.0d-10\n/",
+             {"parameters": [{"name": "SCF energy convergence (conv_thr)", "value": "1e-10 Ry",
+                              "source": "scf.in"}]})])
+        self.excerpts.start()
+
+    def tearDown(self):
+        self.excerpts.stop()
+        Paper.drop_collection()
+        super().tearDown()
+
+    def ask(self, body, answer=None, error=None):
+        with mock.patch("project.assist.call_gemini",
+                        return_value=(json.dumps(answer) if answer is not None else None, error)) as call:
+            response = self.post(self.PATH, body)
+        return response, call
+
+    def test_overview_maps_refs_to_records_and_lists_files_read(self):
+        self.login()
+        answer = {"summary": "MgO vs SiC.", "similarities": ["Both hybrid DFT."],
+                  "differences": [{"aspect": "Functional", "values": [
+                      {"ref": "R1", "value": "PBE0", "evidence": "calculation details"},
+                      {"ref": "R9", "value": "bogus", "evidence": ""}]}],
+                  "caveats": []}
+        response, call = self.ask({"consent": True, "ids": [self.a, self.b, self.hidden]}, answer)
+        self.assertEqual(200, response.status_code, response.text)
+        body = response.json()
+        self.assertEqual("overview", body["mode"])
+        values = body["differences"][0]["values"]
+        self.assertEqual([self.a, self.b], [v["id"] for v in values])
+        self.assertEqual("PBE0", values[0]["value"])
+        self.assertEqual("not given", values[1]["value"])
+        self.assertEqual([["scf.in"], ["scf.in"]], [s["files_read"] for s in body["sources"]])
+        payload = call.call_args[0][1]
+        self.assertEqual(["R1", "R2"], [r["ref"] for r in payload["records"]])
+        self.assertNotIn("Hidden record", json.dumps(payload))
+        self.assertNotIn("curator@example.com", json.dumps(payload))
+        self.assertEqual("1e-10 Ry",
+                         payload["records"][0]["input_files"][0]["extracted_parameters"][0]["value"])
+
+    def test_question_answers_per_record(self):
+        self.login()
+        answer = {"answer": "R1 used 1e-10 Ry; R2 is not given.",
+                  "per_record": [{"ref": "R1", "answer": "1e-10 Ry", "evidence": "scf.in conv_thr",
+                                  "found": True}],
+                  "caveats": []}
+        response, call = self.ask({"consent": True, "ids": [self.a, self.b],
+                                   "question": "What energy convergence threshold?",
+                                   "history": [{"question": "q0", "answer": "a0"}] * 5}, answer)
+        self.assertEqual(200, response.status_code, response.text)
+        body = response.json()
+        self.assertEqual("question", body["mode"])
+        self.assertEqual([self.a, self.b], [r["id"] for r in body["per_record"]])
+        self.assertTrue(body["per_record"][0]["found"])
+        self.assertFalse(body["per_record"][1]["found"])
+        payload = call.call_args[0][1]
+        self.assertEqual("What energy convergence threshold?", payload["question"])
+        self.assertEqual(compare_ai.MAX_HISTORY, len(payload["history"]))
+
+    def test_needs_consent_sign_in_and_two_public_records(self):
+        response, call = self.ask({"consent": True, "ids": [self.a, self.b]}, {})
+        self.assertIn(response.status_code, (401, 403))
+        self.login()
+        response, call = self.ask({"consent": False, "ids": [self.a, self.b]}, {})
+        self.assertEqual(400, response.status_code)
+        call.assert_not_called()
+        response, call = self.ask({"consent": True, "ids": [self.a]}, {})
+        self.assertEqual(400, response.status_code)
+        call.assert_not_called()
+        with mock.patch("project.curation_ai._refund") as refund:
+            response, call = self.ask({"consent": True, "ids": [self.a, self.hidden]}, {})
+        self.assertEqual(400, response.status_code)
+        call.assert_not_called()
+        refund.assert_called_once()
+
+    def test_unusable_answer_is_refunded(self):
+        self.login()
+        with mock.patch("project.curation_ai._refund") as refund:
+            response, _call = self.ask({"consent": True, "ids": [self.a, self.b]}, None)
+        self.assertGreaterEqual(response.status_code, 500)
+        refund.assert_called_once()
+
+    def test_excerpt_shortens_coordinate_lists(self):
+        text = "ATOMIC_POSITIONS crystal\n" + "\n".join("C 0.%d 0.1 0.2" % i for i in range(20)) + "\nK_POINTS gamma\n"
+        out = compare_ai.excerpt(text)
+        self.assertIn("... (16 more coordinate lines)", out)
+        self.assertIn("K_POINTS gamma", out)
+        self.assertLessEqual(len(compare_ai.excerpt("x" * 9000)), compare_ai.MAX_EXCERPT_CHARS + 20)
 
 
 if __name__ == "__main__":

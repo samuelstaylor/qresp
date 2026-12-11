@@ -7,6 +7,11 @@ Feature Update
 - Cross-paper discovery (roadmap Idea 4): a new Explore tab, "Compare calculations", finds published records by
   material, method, functional, pseudopotential or code, with live counts and an optional question, and compares
   two to five records side by side (details, code versions, parameters and figures; differences highlighted)
+- "Compare with Claude" on the comparison page (signed in, with consent): an overview of how the records differ
+  (summary, what they share, a table of differences with evidence), then questions such as "which energy
+  convergence threshold did each use?" answered record by record, from the curated details and excerpts of the
+  input files in each public folder; one AI request per overview or question, overview reused within the session
+- Input-file parsing also reads convergence thresholds (QE `conv_thr`, `etot_conv_thr`, `forc_conv_thr`; Qbox `scf_tol`)
 - Optional "Calculation Details" section in the curator (controlled vocabulary with autocomplete, free parameters),
   shown on the record page with each value linking to records that share it
   - "Suggest details" reads Quantum ESPRESSO, Qbox and WEST input files in the record's folder and its title and

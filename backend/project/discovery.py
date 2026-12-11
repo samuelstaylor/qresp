@@ -271,6 +271,12 @@ def parse_qe(text, source):
     exx = namelist("exx_fraction")
     if exx:
         _add_param(found, "Exact-exchange fraction", _fmt_number(exx), source)
+    for key, label, unit in (("conv_thr", "SCF energy convergence (conv_thr)", " Ry"),
+                             ("etot_conv_thr", "Relaxation energy convergence (etot_conv_thr)", " Ry"),
+                             ("forc_conv_thr", "Force convergence (forc_conv_thr)", " Ry/Bohr")):
+        value = namelist(key)
+        if value:
+            _add_param(found, label, _fmt_number(value) + unit, source)
 
     species, elements_order = {}, []
     block = re.search(r"ATOMIC_SPECIES\s*\n(.*?)(?:\n\s*\n|\n[A-Z_]{4,}|\Z)", text, re.IGNORECASE | re.DOTALL)
@@ -324,6 +330,9 @@ def parse_qbox(text, source):
     m = re.search(r"^\s*set\s+ecut\s+([\d.]+)", text, re.IGNORECASE | re.MULTILINE)
     if m:
         _add_param(found, "Wavefunction cutoff (ecut)", _fmt_number(m.group(1)) + " Ry", source)
+    m = re.search(r"^\s*set\s+scf_tol\s+(\S+)", text, re.IGNORECASE | re.MULTILINE)
+    if m:
+        _add_param(found, "SCF convergence (scf_tol)", _fmt_number(m.group(1)), source)
     species = {}
     for m in re.finditer(r"^\s*species\s+(\S+)\s+(\S+)", text, re.IGNORECASE | re.MULTILINE):
         species[m.group(1)] = _species_element(m.group(2).rsplit("/", 1)[-1])

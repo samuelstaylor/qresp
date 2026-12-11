@@ -1224,6 +1224,52 @@ paths:
             the codes facet and whether AI ranking is available"
         503:
           description: "The search index could not be built"
+  /assist/compare-records:
+    post:
+      operationId: "project.compare_ai.compare_records"
+      tags:
+        - "Assist"
+        - "Search"
+      summary: "Claude's overview of how 2-5 public records differ, or its
+        answer to a question about them (opt-in; signed in)"
+      description: "Sends the PUBLIC records' curated metadata and short
+        excerpts of the input files in their public folders. Without
+        `question`: summary, similarities and per-record differences. With
+        `question`: a comparative answer plus each record's answer and
+        evidence. Costs 1 AI request from the daily quota."
+      parameters:
+        - in: body
+          name: body
+          required: true
+          schema:
+            type: object
+            required:
+              - consent
+              - ids
+            properties:
+              consent:
+                type: boolean
+              ids:
+                type: array
+                items:
+                  type: string
+              question:
+                type: string
+              history:
+                type: array
+                items:
+                  type: object
+      responses:
+        200:
+          description: "Overview or answer, with the files read per record"
+        400:
+          description: "No consent, wrong number of records, or empty question"
+        401:
+          description: "Not signed in"
+        429:
+          description: "Daily AI limit reached"
+        503:
+          description: "AI not configured or records unavailable"
   /assist/rank-artifacts:
     post:
       operationId: "project.artifact_search.rank"

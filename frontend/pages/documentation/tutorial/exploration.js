@@ -84,6 +84,17 @@ const Exploration = () => (
         not that it was absent from the work.
       </P>
       <P>
+        Signed in, <strong>Compare with Claude</strong> above the table
+        summarizes how the records differ and lists the differences with the
+        file or field each value came from. Then ask about anything specific,
+        for example which energy convergence threshold or k-point grid each
+        calculation used: Claude answers for every record, quoting its
+        evidence, or says the value is not in the curated record or the input
+        files it read. It reads only public records and the input files in
+        their public folders, after the same consent as the other AI
+        features; each overview or question uses one AI request.
+      </P>
+      <P>
         Curators add these details in the optional{" "}
         <strong>Calculation Details</strong> section of the curator.{" "}
         <strong>Suggest details</strong> reads the Quantum ESPRESSO, Qbox and

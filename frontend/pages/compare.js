@@ -27,6 +27,7 @@ import { ArrowBack } from "@mui/icons-material";
 import SEO from "../components/seo";
 import ExploreTabs from "../components/Explore/ExploreTabs";
 import { FigurePreview } from "../components/ArtifactSearch/ArtifactCard";
+import CompareAi from "../components/Compare/CompareAi";
 import { COMPUTATION_FIELDS } from "../Utils/computation";
 import { compareRows, idsFromQuery } from "../Utils/discover";
 
@@ -121,16 +122,17 @@ const ComparePage = () => {
               component="h1"
               sx={{ fontWeight: 700, color: "#222", fontSize: { xs: "1.5rem", md: "2rem" }, flex: 1 }}
             >
-              Side by side
+              Compare records
             </Typography>
             <Button component={NextLink} href="/discover" startIcon={<ArrowBack />}>
               Back to records
             </Button>
           </Box>
           <Typography variant="body1" sx={{ color: "#555", mb: 2, maxWidth: 820 }}>
-            Rows where the records differ are highlighted. Details are what
-            each record&apos;s curator entered; a dash means it was not given,
-            not that it was absent from the work.
+            Claude summarizes how the records differ and answers your
+            questions about them; the table below shows what each record&apos;s
+            curator entered, with rows that differ highlighted. A dash means a
+            detail was not given, not that it was absent from the work.
           </Typography>
 
           {loading && <LinearProgress sx={{ mb: 1 }} />}
@@ -142,8 +144,19 @@ const ComparePage = () => {
             </Alert>
           )}
 
+          {records.length >= 2 && (
+            <CompareAi
+              ids={records.map((r) => r.id)}
+              titles={Object.fromEntries(records.map((r) => [r.id, r.title]))}
+              loginHref={`/login?next=${encodeURIComponent(router.asPath || "/compare")}`}
+            />
+          )}
+
           {records.length > 0 && (
             <>
+              <Typography variant="subtitle1" component="h2" sx={{ fontWeight: 700, mb: 0.5 }}>
+                Side by side
+              </Typography>
               <FormControlLabel
                 control={<Switch checked={onlyDiff} onChange={(e) => setOnlyDiff(e.target.checked)} />}
                 label="Show only rows that differ"
