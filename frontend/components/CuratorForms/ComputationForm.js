@@ -15,7 +15,7 @@ import {
   TextField,
   Typography,
 } from "@mui/material";
-import { Add, AutoAwesome, DeleteOutline, FindInPage } from "@mui/icons-material";
+import { Add, AutoAwesome, DeleteOutlined, FolderOpen } from "@mui/icons-material";
 
 import Drawer from "../drawer";
 import { SubmitAndReset } from "../Form/Util";
@@ -227,7 +227,7 @@ const ComputationForm = ({ editor }) => {
               variant="outlined"
               onClick={suggest}
               disabled={loading || (useAi && !consent)}
-              startIcon={loading ? <CircularProgress size={16} /> : useAi ? <AutoAwesome /> : <FindInPage />}
+              startIcon={loading ? <CircularProgress size={16} /> : useAi ? <AutoAwesome /> : <FolderOpen />}
               data-testid="computation-suggest"
             >
               {loading ? "Reading…" : "Suggest details"}
@@ -372,7 +372,7 @@ const ComputationForm = ({ editor }) => {
                       })
                     }
                   >
-                    <DeleteOutline fontSize="small" />
+                    <DeleteOutlined fontSize="small" />
                   </IconButton>
                 </Grid>
               </Grid>

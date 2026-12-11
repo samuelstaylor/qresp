@@ -2,7 +2,7 @@ import PropTypes from "prop-types";
 import NextLink from "next/link";
 
 import { Box, Tab, Tabs } from "@mui/material";
-import { CodeOutlined, CompareArrowsOutlined, LibraryBooksOutlined } from "@mui/icons-material";
+import { CodeOutlined, LibraryBooksOutlined, Tune } from "@mui/icons-material";
 
 // Explore searches whole RECORDS (/search), the figures, scripts, datasets
 // and tools inside them (/artifacts), and records by calculation details
@@ -12,7 +12,7 @@ export const EXPLORE_TABS = [
   { value: "records", label: "Records", href: "/explorer", Icon: LibraryBooksOutlined },
   { value: "artifacts", label: "Scripts, figures & data", href: "/artifacts", Icon: CodeOutlined },
   // Records side by side by calculation details (roadmap Idea 4).
-  { value: "discover", label: "Compare calculations", href: "/discover", Icon: CompareArrowsOutlined },
+  { value: "discover", label: "Compare calculations", href: "/discover", Icon: Tune },
 ];
 
 const ExploreTabs = ({ current }) => (

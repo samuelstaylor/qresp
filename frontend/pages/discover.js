@@ -20,7 +20,7 @@ import {
   TextField,
   Typography,
 } from "@mui/material";
-import { Clear, CompareArrows, Search as SearchIcon } from "@mui/icons-material";
+import { Clear, Search as SearchIcon, Tune } from "@mui/icons-material";
 
 import SEO from "../components/seo";
 import ExploreTabs from "../components/Explore/ExploreTabs";
@@ -362,7 +362,7 @@ const DiscoverPage = () => {
           <Button
             variant="contained"
             disableElevation
-            startIcon={<CompareArrows />}
+            startIcon={<Tune />}
             disabled={selected.length < 2}
             component={NextLink}
             href={compareHref(selected.map((r) => r.id))}
