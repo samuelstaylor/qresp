@@ -375,6 +375,26 @@ class AssistUsage(Document):
     }
 
 
+class ChatUsage(Document):
+    """Token counts for one research-assistant conversation (roadmap Idea 5).
+    Only the signed-in email, an opaque browser-made conversation id, dates
+    and counts are stored -- never a question, an answer or a tool result."""
+    conversation = StringField(required=True, max_length=64)
+    email = StringField(required=True, max_length=254)
+    day = StringField(required=True, max_length=10)        # first turn, YYYY-MM-DD (UTC)
+    last_day = StringField(max_length=10)
+    turns = LongField(default=0)
+    tool_calls = LongField(default=0)
+    model_calls = LongField(default=0)
+    input_tokens = LongField(default=0)
+    output_tokens = LongField(default=0)
+    failures = LongField(default=0)
+    meta = {
+        'collection': 'chat_usage',
+        'indexes': [{'fields': ['conversation', 'email'], 'unique': True}, 'day'],
+    }
+
+
 def work_type_of(paper):
     """The record's work type, treating legacy records (no field) and any
     unknown value as a published paper."""

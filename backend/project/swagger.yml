@@ -731,6 +731,25 @@ paths:
           description: Authentication required
         403:
           description: Only an admin may list all records
+  /admin/chat-usage:
+    get:
+      operationId: "project.chat.chat_usage"
+      tags:
+        - "Admin"
+      summary: "Research assistant token use and estimated cost per day and
+        per person (admin only; no question or answer text is stored)"
+      parameters:
+        - in: query
+          name: days
+          type: integer
+          required: false
+      responses:
+        200:
+          description: Usage totals, per day and per person
+        401:
+          description: Authentication required
+        403:
+          description: Only an admin may see assistant usage
   /admin/ownerless-papers:
     get:
       operationId: "project.api.ownerless_papers"
@@ -1224,6 +1243,63 @@ paths:
             the codes facet and whether AI ranking is available"
         503:
           description: "The search index could not be built"
+  /assist/chat:
+    post:
+      operationId: "project.chat.chat"
+      tags:
+        - "Assist"
+      summary: "Ask the research assistant (roadmap Idea 5); the answer streams
+        as newline-delimited JSON events (signed in, opt-in)"
+      description: "Claude answers from curated records only, through
+        read-only tools (search records, scripts, figures and datasets; read a
+        record, its workflow or provenance; list and read curated files).
+        Public records, plus private records the person may view when
+        `include_private` is true. Every citation is checked against what the
+        tools returned; anything beyond curated records comes back as
+        `ai_suggestions`. Events: start, status, tool, ping, answer, error,
+        done. Costs 1 AI request from the daily quota per question; usage is
+        logged as token counts per conversation, never the text."
+      produces:
+        - "application/x-ndjson"
+        - "application/json"
+      parameters:
+        - in: body
+          name: body
+          required: true
+          schema:
+            type: object
+            required:
+              - consent
+              - message
+              - conversation_id
+            properties:
+              consent:
+                type: boolean
+              message:
+                type: string
+              conversation_id:
+                type: string
+              record_id:
+                type: string
+              include_private:
+                type: boolean
+              history:
+                type: array
+                items:
+                  type: object
+      responses:
+        200:
+          description: "A stream of NDJSON events ending with `done`"
+        400:
+          description: "No consent, empty or long question, or bad conversation id"
+        401:
+          description: "Authentication required"
+        404:
+          description: "The record asked about was not found or is not readable"
+        429:
+          description: "Daily AI quota or this conversation's token limit reached"
+        503:
+          description: "Claude is not configured on this server"
   /assist/compare-records:
     post:
       operationId: "project.compare_ai.compare_records"
