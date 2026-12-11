@@ -1,4 +1,4 @@
-import { useContext, useEffect, useRef, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import PropTypes from "prop-types";
 import NextLink from "next/link";
 import axios from "axios";
@@ -13,6 +13,7 @@ import {
   FormControlLabel,
   Link,
   Paper,
+  Switch,
   Table,
   TableBody,
   TableCell,
@@ -56,6 +57,9 @@ Sources.propTypes = { sources: PropTypes.array };
 
 const CompareAi = ({ ids, titles, loginHref }) => {
   const { authenticated } = useContext(AuthContext) || {};
+  // Off on every page load: Claude is an optional extra, and nothing is sent
+  // until the reader turns it on AND asks (summary or question).
+  const [enabled, setEnabled] = useState(false);
   const [consented, setConsented] = useState(false);
   const [agree, setAgree] = useState(false);
   const [overview, setOverview] = useState(null);
@@ -63,8 +67,6 @@ const CompareAi = ({ ids, titles, loginHref }) => {
   const [error, setError] = useState("");
   const [thread, setThread] = useState([]);
   const [question, setQuestion] = useState("");
-  const asked = useRef("");
-  const key = ids.join(",");
 
   useEffect(() => {
     setConsented(readAiConsent());
@@ -73,6 +75,13 @@ const CompareAi = ({ ids, titles, loginHref }) => {
   const titleOf = (id) => titles[id] || "Untitled record";
 
   const runOverview = async () => {
+    // The same comparison summarized earlier this session is shown again
+    // without another AI request.
+    const cached = readCachedOverview(ids);
+    if (cached) {
+      setOverview(cached);
+      return;
+    }
     setLoading(true);
     setError("");
     try {
@@ -85,16 +94,6 @@ const CompareAi = ({ ids, titles, loginHref }) => {
       setLoading(false);
     }
   };
-
-  // Reopening the same comparison shows the overview already made this
-  // session; otherwise one is made once the reader has agreed to use Claude.
-  useEffect(() => {
-    if (!authenticated || !consented || ids.length < 2 || asked.current === key) return;
-    asked.current = key;
-    const cached = readCachedOverview(ids);
-    if (cached) setOverview(cached);
-    else runOverview();
-  }, [authenticated, consented, key]);
 
   const ask = async (text) => {
     const q = String(text || "").trim();
@@ -113,20 +112,39 @@ const CompareAi = ({ ids, titles, loginHref }) => {
   const agreeAndRun = () => {
     saveAiConsent(true);
     setConsented(true);
+    runOverview();
   };
 
   const busy = thread.some((t) => !t.result && !t.error);
 
   return (
     <Paper variant="outlined" sx={{ p: 2, mb: 2.5, borderColor: "#e6d5d5" }} data-testid="compare-ai">
-      <Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: 1 }}>
+      <Box sx={{ display: "flex", alignItems: "center", gap: 1, flexWrap: "wrap" }}>
         <AutoAwesome sx={{ color: MAROON }} fontSize="small" />
-        <Typography variant="h6" component="h2" sx={{ fontSize: "1.1rem", fontWeight: 700 }}>
-          Compare with Claude
+        <Typography variant="h6" component="h2" sx={{ fontSize: "1.1rem", fontWeight: 700, flex: 1 }}>
+          Compare with Claude{" "}
+          <Typography component="span" variant="body2" color="text.secondary">(optional)</Typography>
         </Typography>
+        <FormControlLabel
+          control={
+            <Switch
+              checked={enabled}
+              onChange={(e) => setEnabled(e.target.checked)}
+              slotProps={{ input: { "data-testid": "compare-ai-enable" } }}
+            />
+          }
+          label="Use Claude"
+          sx={{ mr: 0 }}
+        />
       </Box>
 
-      {!authenticated ? (
+      {!enabled ? (
+        <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
+          Turn on to have Claude summarize how these records differ and answer
+          questions about specific settings, such as convergence thresholds or
+          k-points. Nothing is sent to Claude until you ask.
+        </Typography>
+      ) : !authenticated ? (
         <Typography variant="body2" color="text.secondary">
           <Link component={NextLink} href={loginHref} sx={{ color: MAROON, fontWeight: 600 }}>
             Sign in
@@ -172,6 +190,17 @@ const CompareAi = ({ ids, titles, loginHref }) => {
         </Box>
       ) : (
         <Box>
+          {!overview && !loading && (
+            <Button
+              variant="outlined"
+              onClick={runOverview}
+              startIcon={<AutoAwesome />}
+              sx={{ my: 1, color: MAROON, borderColor: MAROON }}
+              data-testid="compare-ai-summarize"
+            >
+              Summarize the differences
+            </Button>
+          )}
           {loading && (
             <Box sx={{ display: "flex", alignItems: "center", gap: 1, my: 1 }}>
               <CircularProgress size={18} />

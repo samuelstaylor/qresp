@@ -53,8 +53,17 @@ beforeEach(() => {
 });
 
 describe("Compare with Claude", () => {
-  it("asks a signed-out reader to sign in and sends nothing", () => {
+  it("is off until the reader turns it on, even with consent given", () => {
+    window.sessionStorage.setItem("qresp:artifactSearch:aiConsent", "1");
+    renderPanel();
+    expect(screen.getByText(/Nothing is sent to Claude until you ask/)).toBeInTheDocument();
+    expect(screen.queryByTestId("compare-ai-summarize")).not.toBeInTheDocument();
+    expect(axios.post).not.toHaveBeenCalled();
+  });
+
+  it("asks a signed-out reader to sign in and sends nothing", async () => {
     renderPanel(false);
+    await userEvent.setup().click(screen.getByTestId("compare-ai-enable"));
     expect(screen.getByRole("link", { name: "Sign in" })).toHaveAttribute("href", "/login?next=%2Fcompare");
     expect(axios.post).not.toHaveBeenCalled();
   });
@@ -63,6 +72,7 @@ describe("Compare with Claude", () => {
     const user = userEvent.setup();
     axios.post.mockResolvedValueOnce({ data: OVERVIEW }).mockResolvedValueOnce({ data: ANSWER });
     renderPanel();
+    await user.click(screen.getByTestId("compare-ai-enable"));
     expect(screen.getByTestId("compare-ai-start")).toBeDisabled();
     expect(axios.post).not.toHaveBeenCalled();
     await user.click(screen.getByTestId("compare-ai-consent"));
@@ -85,10 +95,14 @@ describe("Compare with Claude", () => {
     expect(within(turn).getByText("Not found in the data read")).toBeInTheDocument();
   });
 
-  it("reuses this session's overview instead of asking again", async () => {
+  it("summarizes only when asked, reusing this session's overview", async () => {
+    const user = userEvent.setup();
     window.sessionStorage.setItem("qresp:artifactSearch:aiConsent", "1");
     saveCachedOverview([A, B], OVERVIEW);
     renderPanel();
+    await user.click(screen.getByTestId("compare-ai-enable"));
+    expect(screen.queryByTestId("compare-ai-overview")).not.toBeInTheDocument();
+    await user.click(screen.getByTestId("compare-ai-summarize"));
     expect(await screen.findByTestId("compare-ai-overview")).toBeInTheDocument();
     expect(axios.post).not.toHaveBeenCalled();
   });
@@ -96,7 +110,10 @@ describe("Compare with Claude", () => {
   it("explains a reached limit", async () => {
     window.sessionStorage.setItem("qresp:artifactSearch:aiConsent", "1");
     axios.post.mockRejectedValue({ response: { status: 429, data: { error: "Daily limit reached." } } });
+    const user = userEvent.setup();
     renderPanel();
+    await user.click(screen.getByTestId("compare-ai-enable"));
+    await user.click(screen.getByTestId("compare-ai-summarize"));
     expect(await screen.findByText("Daily limit reached.")).toBeInTheDocument();
   });
 });

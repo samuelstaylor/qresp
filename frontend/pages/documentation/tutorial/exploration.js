@@ -84,9 +84,12 @@ const Exploration = () => (
         not that it was absent from the work.
       </P>
       <P>
-        Signed in, <strong>Compare with Claude</strong> above the table
-        summarizes how the records differ and lists the differences with the
-        file or field each value came from. Then ask about anything specific,
+        <strong>Compare with Claude</strong> above the table is optional and
+        off until you turn it on. Signed in, switch on{" "}
+        <strong>Use Claude</strong> and press{" "}
+        <strong>Summarize the differences</strong>: Claude summarizes how the
+        records differ and lists the differences with the file or field each
+        value came from. Then ask about anything specific,
         for example which energy convergence threshold or k-point grid each
         calculation used: Claude answers for every record, quoting its
         evidence, or says the value is not in the curated record or the input
