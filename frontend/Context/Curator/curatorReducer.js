@@ -6,6 +6,7 @@ import {
   SET_REFERENCE_AUTHORS,
   SET_REFERENCEINFO,
   SET_LICENSE,
+  SET_COMPUTATION,
   SET_WORK_TYPE,
   SET_CODE_HOST,
   SET,
@@ -92,6 +93,8 @@ const reduce = (state, action) => {
       return { ...state, documentation: action.payload };
     case SET_LICENSE:
       return { ...state, license: action.payload };
+    case SET_COMPUTATION:
+      return { ...state, computation: action.payload };
     case SET_WORK_TYPE:
       return { ...state, workType: action.payload };
     case SET_CODE_HOST:

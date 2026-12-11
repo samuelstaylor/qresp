@@ -29,6 +29,7 @@ import { RegularStyledButton } from "../components/button";
 import CuratorElement from "../components/CuratorElements/CuratorElement";
 import FileServerElement from "../components/CuratorElements/FileServerElement";
 import PaperInfoElement from "../components/CuratorElements/PaperInfoElement";
+import ComputationElement from "../components/CuratorElements/ComputationElement";
 import ReferenceInfoElement from "../components/CuratorElements/ReferenceElement";
 import FigureWorkspace from "../components/CuratorElements/FigureWorkspace";
 import GuidedSetup from "../components/CuratorElements/GuidedSetup";
@@ -528,6 +529,7 @@ const curator = () => {
                         "Import from RCC" reads. */}
                     <SectionErrorBox id="curate-figures"><FigureWorkspace /></SectionErrorBox>
                     <SectionErrorBox id="curate-paperinfo"><PaperInfoElement /></SectionErrorBox>
+                    <SectionErrorBox id="curate-computation"><ComputationElement /></SectionErrorBox>
                     {/* A picture of what the figures section produced. */}
                     <SectionErrorBox id="curate-workflow"><WorkflowInfoElement /></SectionErrorBox>
                     <SectionErrorBox id="curate-documentation"><DocumentationInfoElement /></SectionErrorBox>

@@ -65,6 +65,36 @@ const Exploration = () => (
       </P>
     </Section>
 
+    <Section title="Compare calculations across records">
+      <P>
+        The <DocLink href="/discover">Compare calculations</DocLink> tab finds
+        published records by their <strong>calculation details</strong>: the
+        materials studied and the methods, exchange-correlation functionals,
+        pseudopotentials and codes used. Click a value to show only the
+        records that share it; the counts beside each value already take the
+        other filters into account. An optional question narrows the list
+        further.
+      </P>
+      <P>
+        Tick two to five records and press <strong>Compare</strong> to see
+        them side by side: details, code versions, every parameter any of
+        them gives (cutoffs, k-points, supercell size) and their figures.
+        Rows where the records differ are highlighted, and a switch hides the
+        rows that agree. A dash means the curator did not give that detail,
+        not that it was absent from the work.
+      </P>
+      <P>
+        Curators add these details in the optional{" "}
+        <strong>Calculation Details</strong> section of the curator.{" "}
+        <strong>Suggest details</strong> reads the Quantum ESPRESSO, Qbox and
+        WEST input files in the record&rsquo;s file-server folder, plus its
+        title, abstract and keywords, and lists what it found with where each
+        value came from. Nothing is added until the curator ticks it. Claude
+        can be asked as well, from the title and abstract only, after the
+        same consent as the other AI features.
+      </P>
+    </Section>
+
     <Section title="View paper information">
       <P>
         This step allows the user to view and download the files that generated

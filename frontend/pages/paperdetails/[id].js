@@ -21,6 +21,7 @@ import AboutRecord from "../../components/Paper/AboutRecord";
 import SectionHeading from "../../components/Paper/SectionHeading";
 import PermissionNotice from "../../components/Paper/PermissionNotice";
 import RelatedResearch from "../../components/Paper/RelatedResearch";
+import Computation from "../../components/Paper/Computation";
 
 import axios from "axios";
 
@@ -60,6 +61,7 @@ const PaperDetails = ({ paper, error, preview = false, query }) => {
     heads,
     license,
     institution,
+    computation,
     work_type,
     url,
   } = paper;
@@ -151,6 +153,9 @@ const PaperDetails = ({ paper, error, preview = false, query }) => {
               )
             }
           />
+
+          {/* Optional calculation details (roadmap Idea 4); absent => nothing. */}
+          <Computation computation={computation} defaultOpen={true} />
 
           <SectionHeading>Research artifacts</SectionHeading>
           {/* yet-another-react-lightbox needs no provider wrapper. */}

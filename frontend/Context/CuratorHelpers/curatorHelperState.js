@@ -40,6 +40,7 @@ const CuratorHelperState = (props) => {
       referenceInfo: false,
       documentationInfo: false,
       licenseInfo: false,
+      computationInfo: false,
       workflowInfo: false,
     },
   };

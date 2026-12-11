@@ -159,7 +159,7 @@ class TestInputParsers(unittest.TestCase):
     def test_pseudo_families(self):
         self.assertEqual("SG15 ONCV", disc.pseudo_family("O_ONCV_PBE-1.2.upf"))
         self.assertEqual("PSlibrary", disc.pseudo_family("Si.pbe-n-rrkjus_psl.1.0.0.UPF"))
-        self.assertEqual("PseudoDojo", disc.pseudo_family("pseudodojo/Si.upf"))
+        self.assertEqual("PseudoDojo", disc.pseudo_family("nc-sr-04_pbe_standard/Si_pseudodojo.upf"))
         self.assertEqual("", disc.pseudo_family("Si.upf"))
 
     def test_candidate_inputs_skip_outputs_and_rank_inputs_first(self):

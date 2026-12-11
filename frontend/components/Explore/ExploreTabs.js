@@ -2,14 +2,17 @@ import PropTypes from "prop-types";
 import NextLink from "next/link";
 
 import { Box, Tab, Tabs } from "@mui/material";
-import { CodeOutlined, LibraryBooksOutlined } from "@mui/icons-material";
+import { CodeOutlined, CompareArrowsOutlined, LibraryBooksOutlined } from "@mui/icons-material";
 
-// Explore searches two things: whole RECORDS (/search) and the figures,
-// scripts, datasets and tools inside them (/artifacts). One switch at the top
+// Explore searches whole RECORDS (/search), the figures, scripts, datasets
+// and tools inside them (/artifacts), and records by calculation details
+// (/discover). One switch at the top
 // of both pages, so neither is a page a reader has to know exists.
 export const EXPLORE_TABS = [
   { value: "records", label: "Records", href: "/explorer", Icon: LibraryBooksOutlined },
   { value: "artifacts", label: "Scripts, figures & data", href: "/artifacts", Icon: CodeOutlined },
+  // Records side by side by calculation details (roadmap Idea 4).
+  { value: "discover", label: "Compare calculations", href: "/discover", Icon: CompareArrowsOutlined },
 ];
 
 const ExploreTabs = ({ current }) => (
@@ -48,6 +51,6 @@ const ExploreTabs = ({ current }) => (
   </Box>
 );
 
-ExploreTabs.propTypes = { current: PropTypes.oneOf(["records", "artifacts"]).isRequired };
+ExploreTabs.propTypes = { current: PropTypes.oneOf(["records", "artifacts", "discover"]).isRequired };
 
 export default ExploreTabs;

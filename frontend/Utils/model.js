@@ -1,6 +1,7 @@
 import { getServer, namesUtil, referenceUtil } from "./utils";
 import { cleanPositions, fromStoredEdge, toStoredEdge } from "./workflowGraph";
 import { workTypeOf } from "./workTypes";
+import { cleanComputation } from "./computation";
 
 const convertStateToViewSchema = (state, serverInformation) => {
   const schema = {
@@ -21,6 +22,7 @@ const convertStateToViewSchema = (state, serverInformation) => {
     scripts: state.scripts,
     heads: state.heads,
     workflows: state.workflow,
+    computation: cleanComputation(state.computation),
   };
 
   return schema;
@@ -77,6 +79,8 @@ const convertStatetoReqSchema = (state, servers) => {
     // backend. Never derived from PIs/collections/servers/DOIs; whatever the
     // curator typed (or left blank) here is the whole answer.
     institution: state.paperInfo.institution || "",
+    // Optional calculation details -- see Utils/computation.js.
+    computation: cleanComputation(state.computation),
     documentation: { readme: state.documentation },
     workflow: {
       ...state.workflow,
@@ -177,6 +181,8 @@ const convertReqSchematoState = (req) => {
         : {}),
     },
     license: req.license || "",
+    // Absent on records published before the field existed => empty shape.
+    computation: cleanComputation(req.computation),
     workType: workTypeOf(req.work_type),
   };
 

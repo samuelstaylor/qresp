@@ -8,6 +8,7 @@ import { codeHostOf, workTypeOf } from "../../Utils/workTypes";
 import { listServerDrafts, saveServerDraft } from "../../Utils/serverDrafts";
 import { isNamedDraftTitle, sameDraftTitle as sameTitle } from "../../Utils/draftTitle";
 import { collapseAllSections } from "../../Utils/sectionCollapse";
+import { cleanComputation, emptyComputation } from "../../Utils/computation";
 
 import {
   SET_CURATOR_STATE,
@@ -18,6 +19,7 @@ import {
   SET_REFERENCEINFO,
   SET_DOCUMENTATION,
   SET_LICENSE,
+  SET_COMPUTATION,
   SET_WORK_TYPE,
   SET_CODE_HOST,
   SET,
@@ -152,6 +154,8 @@ const CuratorState = (props) => {
     // A new record starts under CC BY 4.0, the usual choice for open data;
     // the curator can change it in Choose a License.
     license: "cc_by",
+    // Optional calculation details (Utils/computation.js, roadmap Idea 4).
+    computation: emptyComputation(),
     // What is being curated (Utils/workTypes.js). "" until the curator picks
     // one in the "What are you curating?" step a new record opens with.
     workType: "",
@@ -299,6 +303,7 @@ const CuratorState = (props) => {
     datasets: data.datasets || initialState.datasets,
     scripts: data.scripts || initialState.scripts,
     heads: data.heads || initialState.heads,
+    computation: cleanComputation(data.computation),
     // A stored draft or record that predates work types is a published
     // paper; only a brand-new form (initialState) is still unchosen.
     workType: workTypeOf(data.workType),
@@ -537,6 +542,8 @@ const CuratorState = (props) => {
 
   const setLicense = (license) =>
     dispatch({ type: SET_LICENSE, payload: license });
+  const setComputation = (computation) =>
+    dispatch({ type: SET_COMPUTATION, payload: cleanComputation(computation) });
 
   const setWorkType = (workType) =>
     dispatch({ type: SET_WORK_TYPE, payload: workTypeOf(workType) });
@@ -602,6 +609,8 @@ const CuratorState = (props) => {
         workflow: state.workflow,
         heads: state.heads,
         license: state.license,
+        computation: state.computation,
+        setComputation,
         metadata: state,
         setAll,
         addAndLink,

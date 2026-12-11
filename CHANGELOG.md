@@ -1,5 +1,21 @@
 # Change Log
 
+## Unreleased
+
+Feature Update
+
+- Cross-paper discovery (roadmap Idea 4): a new Explore tab, "Compare calculations", finds published records by
+  material, method, functional, pseudopotential or code, with live counts and an optional question, and compares
+  two to five records side by side (details, code versions, parameters and figures; differences highlighted)
+- Optional "Calculation Details" section in the curator (controlled vocabulary with autocomplete, free parameters),
+  shown on the record page with each value linking to records that share it
+  - "Suggest details" reads Quantum ESPRESSO, Qbox and WEST input files in the record's folder and its title and
+    abstract; nothing is added until the curator ticks it. Claude can be asked too, with consent, within the daily
+    AI limits
+- Script and figure search also matches the new calculation details
+- `python -m project.tools.backfill_computation`: suggests details for existing public records into a manifest
+  that a person reviews; `--execute` applies only reviewed rows, only to records that still have none (no AI)
+
 ## v3.1.0 (2026/12/07)
 
 Feature Update
