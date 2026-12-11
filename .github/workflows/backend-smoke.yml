@@ -61,6 +61,7 @@ jobs:
 
       - name: Critical path tests
         run: |
+          set -o pipefail
           python -m nose2 -v \
             project.tests.test_account \
             project.tests.test_admin_papers \
@@ -104,4 +105,10 @@ jobs:
             project.tests.test_repoanalysis \
             project.tests.test_update_paper \
             project.tests.test_verify \
-            project.tests.test_workflow_graph
+            project.tests.test_workflow_graph 2>&1 | tee nose2.log
+
+      # Job logs need a GitHub sign-in; annotations do not. One annotation per
+      # failing test, with its traceback.
+      - name: Annotate test failures
+        if: failure()
+        run: test -f nose2.log && python ../.github/scripts/annotate_failures.py nose2.log
