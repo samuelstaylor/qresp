@@ -1476,6 +1476,13 @@ def doi_folder_names(raw):
     names = [name]
     if name.lower() != name:
         names.append(name.lower())
+    # arXiv DOIs are 10.48550/arXiv.<id>, but the group names those folders
+    # after the arXiv id alone ("arXiv.2208.04504"), sometimes bare.
+    arxiv = re.match(r"^10\.48550/arxiv\.(.+)$", doi, re.IGNORECASE)
+    if arxiv and _FOLDER_NAME_RE.match(arxiv.group(1)):
+        for extra in ("arXiv." + arxiv.group(1), "arxiv." + arxiv.group(1), arxiv.group(1)):
+            if extra not in names:
+                names.append(extra)
     return doi, names
 
 

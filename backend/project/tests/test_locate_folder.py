@@ -21,6 +21,13 @@ class TestDoiFolderNames(CurationTestBase):
         _doi, names = curation.doi_folder_names("10.1103/PhysRevB.1.2")
         self.assertEqual(["10.1103.PhysRevB.1.2", "10.1103.physrevb.1.2"], names)
 
+    def test_arxiv_dois_also_try_the_arxiv_id_folder(self):
+        _doi, names = curation.doi_folder_names("10.48550/arXiv.2208.04504")
+        self.assertEqual(["10.48550.arXiv.2208.04504", "10.48550.arxiv.2208.04504",
+                          "arXiv.2208.04504", "arxiv.2208.04504", "2208.04504"], names)
+        _doi, names = curation.doi_folder_names("https://doi.org/10.48550/ARXIV.2208.04504")
+        self.assertIn("arXiv.2208.04504", names)
+
     def test_rejects_non_dois_and_unsafe_names(self):
         for raw in ("", "not a doi", "10.1/x", "10.1234/../../etc",
                     "10.1234/a b", "10.1234/a?b=c"):
