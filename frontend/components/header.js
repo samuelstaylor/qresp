@@ -16,6 +16,7 @@ import StyledButton, { InternalStyledButton } from "./button";
 
 import AuthControls from "./AuthControls";
 import CuratorNavMenu from "./CuratorNavMenu";
+import ExplorerNavMenu from "./ExplorerNavMenu";
 
 import Link from "next/link";
 
@@ -76,7 +77,7 @@ const Header = () => {
 
   const isActive = (url) => {
     if (url === "/explorer")
-      return pathname === "/explorer" || pathname === "/search" || pathname === "/artifacts";
+      return ["/explorer", "/search", "/artifacts", "/discover", "/compare"].includes(pathname);
     return pathname === url || (pathname || "").startsWith(url + "/");
   };
 
@@ -99,7 +100,9 @@ const Header = () => {
   // it never disappears into the drawer.
   const links = (
     <Fragment>
-      <InternalStyledButton text="Explorer" url="/explorer" active={isActive("/explorer")} icon={ExplorerIcon} />
+      {/* Hovering lists the Explore pages: records, scripts & figures, and
+          comparing calculations. Clicking opens record search as before. */}
+      <ExplorerNavMenu text="Explorer" active={isActive("/explorer")} icon={ExplorerIcon} />
       {/* Hovering lists each kind of work to curate; clicking opens the
           curator's own chooser. */}
       <CuratorNavMenu text="Curator" active={isActive("/curator")} icon={CuratorIcon} />

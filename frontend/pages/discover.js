@@ -267,7 +267,8 @@ const DiscoverPage = () => {
           {data && coverage.with_details === 0 && (
             <Alert severity="info" sx={{ mb: 2 }}>
               No published record has calculation details yet. Curators can
-              add them in the <strong>Calculation Details</strong> section of
+              add them in the <strong>Calculation Details</strong>{" "}
+              section of
               the curator, which can also suggest them from the record&apos;s
               input files. Until then, filtering by code still works.
             </Alert>

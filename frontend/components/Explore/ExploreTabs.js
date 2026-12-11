@@ -9,10 +9,19 @@ import { CodeOutlined, LibraryBooksOutlined, Tune } from "@mui/icons-material";
 // (/discover). One switch at the top
 // of both pages, so neither is a page a reader has to know exists.
 export const EXPLORE_TABS = [
-  { value: "records", label: "Records", href: "/explorer", Icon: LibraryBooksOutlined },
-  { value: "artifacts", label: "Scripts, figures & data", href: "/artifacts", Icon: CodeOutlined },
+  {
+    value: "records", label: "Records", href: "/explorer", Icon: LibraryBooksOutlined,
+    description: "Search curated papers, code, datasets and other works.",
+  },
+  {
+    value: "artifacts", label: "Scripts, figures & data", href: "/artifacts", Icon: CodeOutlined,
+    description: "Find the figures, scripts, datasets and tools inside records by what they do.",
+  },
   // Records side by side by calculation details (roadmap Idea 4).
-  { value: "discover", label: "Compare calculations", href: "/discover", Icon: Tune },
+  {
+    value: "discover", label: "Compare calculations", href: "/discover", Icon: Tune,
+    description: "Find records by material, method or functional and compare them side by side.",
+  },
 ];
 
 const ExploreTabs = ({ current }) => (
