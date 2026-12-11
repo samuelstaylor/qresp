@@ -477,6 +477,8 @@ class PaperDetails(object):
     license = ""
     # Optional, record-level -- see project.models.Paper.institution.
     institution = ""
+    # Optional calculation details -- see project.models.Paper.computation.
+    computation = {}
 
 
 class WorkflowInfo:

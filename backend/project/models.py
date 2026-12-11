@@ -233,6 +233,11 @@ class Paper(Document):
     # this field existed => no institution badge is shown, and nothing here
     # needs a migration to make that true.
     institution = StringField(max_length=200)
+    # Optional calculation details (roadmap Idea 4): materials, methods,
+    # functionals, pseudopotentials and name/value parameters. Cleaned on
+    # publish/edit by project.discovery.clean_computation; absent on older
+    # records, which simply have no details to filter or compare.
+    computation = DictField()
     versions = ListField()
     license = StringField(default="cc_by")
     # Verified identity (session email) of the account that published this

@@ -9,6 +9,7 @@ from flask import request
 from mongoengine import Q as MongoQ
 from mongoengine.errors import DoesNotExist, NotUniqueError, ValidationError as MongoValidationError
 
+from project.discovery import clean_computation
 from project.auth import (can_edit_paper, can_manage_paper, can_view_paper,
                           csrf_protect, get_current_user, is_admin,
                           paper_role, public_profile, stamp_owner)
@@ -336,6 +337,11 @@ def publish(paper):
     if not str(curator.get("emailId") or "").strip():
         curator["emailId"] = user.get("email") or ""
 
+    # Calculation details are optional; when present they are stored in one
+    # clean shape (see project.discovery.clean_computation).
+    if "computation" in paper:
+        paper["computation"] = clean_computation(paper.get("computation"))
+
     paper.pop("owner_email", None)
     stamp_owner(paper)
     # Inserted immediately: the session already proves who is publishing.
@@ -396,6 +402,8 @@ def update_paper(id, paper):
                     "viewer_emails", "updated_at",
                     "updated_by_email", "edit_history"):
         paper.pop(blocked, None)
+    if "computation" in paper:
+        paper["computation"] = clean_computation(paper.get("computation"))
 
     try:
         data = existing.to_mongo().to_dict()

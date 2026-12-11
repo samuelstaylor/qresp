@@ -1,4 +1,5 @@
 import re
+from project.discovery import clean_computation
 from project.db import *
 from project.models import *
 from project.util import WorkflowInfo, WorkflowNodeInfo, Search, PaperDetails, dotdict, WorkflowObject
@@ -311,6 +312,7 @@ class PaperDAO(MongoDBConnection, WorkflowObject):
         paperDetails.ProjectName = getattr(paper.info, 'ProjectName', '')
         paperDetails.year = int(paper.reference.year or 0)
         paperDetails.institution = getattr(paper, 'institution', '') or ''
+        paperDetails.computation = clean_computation(getattr(paper, 'computation', None))
         paperDetails.charts = paper.charts
         paperDetails.datasets = paper.datasets
         paperDetails.scripts = paper.scripts

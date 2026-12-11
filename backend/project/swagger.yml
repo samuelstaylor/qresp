@@ -1266,6 +1266,111 @@ paths:
           description: "Daily AI limit reached"
         503:
           description: "AI not configured on this server"
+  /discover:
+    get:
+      operationId: "project.discovery.discover"
+      tags:
+        - "Search"
+      summary: "Public records filtered by calculation details, with facet counts"
+      description: "Cross-record discovery: filter public, active records by
+        material, method, functional, pseudopotential and code, optionally
+        ranked by a free-text question (record fields plus the artifact
+        index). No AI."
+      parameters:
+        - in: query
+          name: q
+          type: string
+          required: false
+        - in: query
+          name: material
+          type: string
+          required: false
+        - in: query
+          name: method
+          type: string
+          required: false
+        - in: query
+          name: functional
+          type: string
+          required: false
+        - in: query
+          name: pseudopotential
+          type: string
+          required: false
+        - in: query
+          name: code
+          type: string
+          required: false
+        - in: query
+          name: limit
+          type: integer
+          required: false
+        - in: query
+          name: offset
+          type: integer
+          required: false
+      responses:
+        200:
+          description: "Matching records, facet counts per field and how many
+            records have calculation details"
+        503:
+          description: "The record list could not be read"
+  /discover/compare:
+    get:
+      operationId: "project.discovery.compare"
+      tags:
+        - "Search"
+      summary: "Two to five public records side by side"
+      description: "Calculation details, codes and figures of the chosen
+        public records, for a side-by-side comparison."
+      parameters:
+        - in: query
+          name: ids
+          type: string
+          required: true
+          description: Comma-separated record ids (2 to 5)
+      responses:
+        200:
+          description: "The records that could be compared, the union of their
+            parameter names, and how many ids were not public records"
+        400:
+          description: "Fewer than 2 or more than 5 ids"
+  /curation/suggest-computation:
+    post:
+      operationId: "project.discovery.suggest"
+      tags:
+        - "Curation"
+      summary: "Suggested calculation details from input files and text
+        (signed in; suggestions only, never applied)"
+      description: "Reads Quantum ESPRESSO, Qbox and WEST input files in the
+        record's file-server folder and scans the title, abstract and keywords
+        for known methods and functionals. With use_ai and consent, Claude
+        adds what the text states (1 AI request from the daily quota)."
+      parameters:
+        - in: body
+          name: body
+          required: true
+          schema:
+            type: object
+            properties:
+              path:
+                type: string
+              paper:
+                type: object
+              tools:
+                type: array
+                items:
+                  type: string
+              use_ai:
+                type: boolean
+              consent:
+                type: boolean
+      responses:
+        200:
+          description: "Suggested values per field, each with where it came
+            from; the input files read; any AI error"
+        401:
+          description: "Not signed in"
   /assist/keywords:
     post:
       operationId: "project.assist.suggest_keywords"

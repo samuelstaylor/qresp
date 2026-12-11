@@ -283,7 +283,12 @@ def build_documents(papers):
             if name and name.lower() not in [c.lower() for c in codes]:
                 codes.append(name)
         title_tokens = tokens(record["title"])
-        tag_tokens = tokens(" ".join(str(t) for t in _list(paper.get("tags"))))
+        # Record keywords and its calculation details (materials, methods,
+        # functionals, pseudopotentials) are both record-level context.
+        computation = paper.get("computation") if isinstance(paper.get("computation"), dict) else {}
+        detail_words = [str(v) for field in ("materials", "methods", "functionals", "pseudopotentials")
+                        for v in _list(computation.get(field))]
+        tag_tokens = tokens(" ".join([str(t) for t in _list(paper.get("tags"))] + detail_words))
         abstract_tokens = tokens(reference.get("publishedAbstract"))
         code_tokens = tokens(" ".join(codes))
 
