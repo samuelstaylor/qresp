@@ -529,10 +529,11 @@ const curator = () => {
                         "Import from RCC" reads. */}
                     <SectionErrorBox id="curate-figures"><FigureWorkspace /></SectionErrorBox>
                     <SectionErrorBox id="curate-paperinfo"><PaperInfoElement /></SectionErrorBox>
-                    <SectionErrorBox id="curate-computation"><ComputationElement /></SectionErrorBox>
                     {/* A picture of what the figures section produced. */}
                     <SectionErrorBox id="curate-workflow"><WorkflowInfoElement /></SectionErrorBox>
                     <SectionErrorBox id="curate-documentation"><DocumentationInfoElement /></SectionErrorBox>
+                    {/* Optional, like the README: what was simulated and how (Idea 4). */}
+                    <SectionErrorBox id="curate-computation"><ComputationElement /></SectionErrorBox>
                     <SectionErrorBox id="curate-license"><LicenseInfoElement /></SectionErrorBox>
                     {!editMode && <Box id="curate-publish" sx={{ scrollMarginTop: 96 }}><Publish /></Box>}
                   </CuratorFormsRemounter>

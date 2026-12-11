@@ -61,6 +61,19 @@ describe("where the curation workspace sits", () => {
     expect(between.match(/<[A-Z]\w+ \/>/g)).toEqual(["<WorkflowInfoElement />"]);
   });
 
+  it("puts the optional calculation details with the other extras", () => {
+    // Optional like the README, so after it and before the license -- not
+    // between the figures and the workflow preview of them.
+    const between = source.slice(
+      at("DocumentationInfoElement"),
+      at("LicenseInfoElement")
+    );
+    expect(between.match(/<[A-Z]\w+ \/>/g)).toEqual([
+      "<DocumentationInfoElement />",
+      "<ComputationElement />",
+    ]);
+  });
+
   it("keeps the file server path directly ahead of it", () => {
     const between = source.slice(
       at("FileServerElement"),
