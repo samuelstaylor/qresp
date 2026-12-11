@@ -155,6 +155,13 @@ def _error_for(exc):
         return assist.ProviderError(
             "The AI provider's usage limit was reached. Try again in about a "
             "minute.", assist.ERROR_RATE_LIMITED)
+    if status in (401, 403):
+        # Expired temporary credentials (ASIA... keys) or a key the IAM
+        # policy does not allow: an administrator's problem, so say so.
+        return assist.ProviderError(
+            "This server's AI credentials were rejected (expired or not "
+            "permitted). Ask an administrator to renew them.",
+            assist.ERROR_OTHER)
     if isinstance(exc, anthropic.APIStatusError) and (status or 0) >= 500:
         return assist.ProviderError(
             "The AI provider is temporarily unavailable. Try again shortly.",

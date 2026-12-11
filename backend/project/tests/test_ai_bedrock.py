@@ -203,6 +203,12 @@ class TestSdkErrors(TestCall):
             self.assertIsNone(answer)
             self.assertEqual(kind, assist.error_kind(error), type(exc).__name__)
 
+    def test_rejected_credentials_say_so(self):
+        (answer, error), _ = self.call(error=sdk_error(anthropic.PermissionDeniedError, 403))
+        self.assertIsNone(answer)
+        self.assertIn("credentials were rejected", str(error))
+        self.assertNotIn("boom", str(error))
+
 
 if __name__ == "__main__":
     unittest.main()
